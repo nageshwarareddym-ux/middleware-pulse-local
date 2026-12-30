@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.coverage
+middlepulse-data/
+*.sqlite3*
+pulse-test-*/
+.env
+*.pem
+*.key
+*.csv
+.DS_Store

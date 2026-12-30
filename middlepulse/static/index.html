@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Middleware Pulse Local — endpoint monitoring</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true">ϟ</span><span>Middleware<span>Pulse</span><small>LOCAL</small></span></a>
+    <div class="nav-title">Workspace</div>
+    <div class="nav-current"><span aria-hidden="true">▥</span> Health overview</div>
+    <section class="sidebar-actions">
+      <h2>Monitoring</h2>
+      <button type="button" id="add" class="primary-action">＋ Add monitor</button>
+      <button type="button" id="demo" class="secondary-action">Load local demo</button>
+      <p>The demo uses three synthetic endpoints served by this application.</p>
+    </section>
+    <div class="sidebar-help"><span class="live-dot"></span><strong>Local process</strong><p>Checks run while the app is open in your terminal. Monitor only endpoints you are authorized to access.</p><p>Response bodies are not read or saved. TLS verification remains enabled.</p></div>
+    <div class="sidebar-footer">v0.1.0 · Open source</div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="crumb"><span>Workspace</span> / <strong>Health overview</strong></div><div id="connection" class="connection"><span class="live-dot"></span> Connecting</div></header>
+    <div class="content">
+      <header class="page-header">
+        <div><h1>Middleware health monitor</h1><p>Availability, response time and certificate health for authorized endpoints.</p></div>
+        <div class="actions"><a id="export-all" class="button-light" href="/api/export">↓ Export CSV</a><button id="refresh" class="button-light" type="button">↻ Refresh</button><button id="add-top" class="button-dark" type="button">＋ Add monitor</button></div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section class="metrics" aria-label="Monitor overview">
+        <article class="metric"><span class="metric-label">Monitors <span class="metric-icon">▤</span></span><strong id="total">—</strong><small id="pending-paused">Endpoints configured</small></article>
+        <article class="metric"><span class="metric-label">Healthy <span class="metric-icon success">✓</span></span><strong id="up">—</strong><small>Latest checks passed</small></article>
+        <article class="metric"><span class="metric-label">Degraded <span class="metric-icon warning">!</span></span><strong id="degraded">—</strong><small>Latency or TLS threshold</small></article>
+        <article class="metric"><span class="metric-label">Down <span class="metric-icon danger">×</span></span><strong id="down">—</strong><small>Latest checks failed</small></article>
+        <article class="metric"><span class="metric-label">Sample availability <span class="metric-icon availability">◴</span></span><strong id="availability">—</strong><small id="samples">Retained checks · 24h</small></article>
+      </section>
+      <section class="panel monitors-panel">
+        <header class="panel-header"><div><h2>Endpoint monitors</h2><p id="monitor-count">Track configured services.</p></div><div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search endpoints" aria-label="Search endpoints"></label><select id="status-filter" aria-label="Filter status"><option value="">All statuses</option><option value="up">Healthy</option><option value="degraded">Degraded</option><option value="down">Down</option><option value="pending">Pending</option><option value="paused">Paused</option></select></div></header>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Service / endpoint</th><th scope="col">Status</th><th scope="col">HTTP</th><th scope="col">Check time</th><th scope="col">TLS expiry</th><th scope="col">24h samples</th></tr></thead><tbody id="monitor-rows"></tbody></table></div>
+        <footer class="table-footer"><span id="monitor-footer">No monitors yet</span><span id="checking-count"></span></footer>
+      </section>
+      <section id="detail" class="panel detail-panel" hidden>
+        <header class="panel-header detail-header"><div><div class="detail-label" id="detail-status"></div><h2 id="detail-name">Endpoint</h2><p id="detail-url"></p><p id="detail-settings"></p></div><div class="actions"><button id="check-now" type="button" class="button-dark">Check now</button><button id="pause" type="button" class="button-light">Pause</button><button id="edit" type="button" class="button-light">Edit</button><button id="delete" type="button" class="button-danger">Delete</button></div></header>
+        <div class="detail-metrics">
+          <article><span>Last HTTP status</span><strong id="detail-http">—</strong><small id="detail-reason"></small></article>
+          <article><span>Last check duration</span><strong id="detail-duration">—</strong><small>Through headers or failure</small></article>
+          <article><span>Verified TLS expiry</span><strong id="detail-tls">—</strong><small id="detail-tls-date"></small></article>
+          <article><span>Sample availability · 24h</span><strong id="detail-availability">—</strong><small id="detail-samples">No samples</small></article>
+        </div>
+        <div class="chart-panel">
+          <header class="chart-header"><div><h3>Recent check duration</h3><p>Last 60 recorded results, in check order</p></div><div class="legend"><span><i class="dot up"></i> Healthy</span><span><i class="dot degraded"></i> Degraded</span><span><i class="dot down"></i> Down</span></div></header>
+          <div class="chart-container"><canvas id="chart" role="img" aria-label="Recent check duration, in recorded check order"></canvas><div id="chart-empty" class="chart-empty">No checks recorded yet</div></div>
+          <div class="history-strip-label"><strong>Recent status history</strong><span>Oldest → newest</span></div><div id="history-strip" class="history-strip" aria-label="Latest sample statuses"></div>
+        </div>
+        <header class="recent-header"><div><h3>Recent checks</h3><p>Most recent 15 results · current configuration</p></div><a id="export-selected" class="button-light" href="/api/export">↓ Export endpoint CSV</a></header>
+        <div class="table-scroll"><table class="history-table"><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Status</th><th scope="col">HTTP</th><th scope="col">Duration</th><th scope="col">Result</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </section>
+      <footer class="footnote">Availability is the percentage of retained checks matching the expected HTTP range with valid TLS when applicable; it is not continuous uptime. No redirects are followed. A passing HTTP status alone does not prove application health.</footer>
+    </div>
+  </main>
+</div>
+<dialog id="monitor-dialog">
+  <form id="monitor-form"><div class="dialog-header"><div><h2 id="form-title">Add a monitor</h2><p>Use an authorized, read-only HTTP(S) health endpoint.</p></div><button id="close-dialog" type="button" class="close" aria-label="Close">×</button></div>
+    <label>Service name<input id="monitor-name" required maxlength="80" placeholder="JBoss production health" autocomplete="off"></label>
+    <label>Health endpoint URL<input id="monitor-url" required maxlength="2048" placeholder="http://localhost:8080/health" autocomplete="off" spellcheck="false"></label>
+    <small class="field-help">No credentials or query strings. TLS verification is required for HTTPS.</small>
+    <div class="form-grid"><label>Check interval (seconds)<input id="monitor-interval" type="number" min="60" max="86400" required value="60"></label><label>Network timeout (seconds)<input id="monitor-timeout" type="number" min="1" max="15" required value="5"></label><label>Expected status from<input id="monitor-min" type="number" min="100" max="599" required value="200"></label><label>Expected status to<input id="monitor-max" type="number" min="100" max="599" required value="299"></label><label>Slow threshold (ms)<input id="monitor-slow" type="number" min="50" max="60000" required value="1500"></label><label>TLS warning (days)<input id="monitor-tls" type="number" min="1" max="365" required value="30"></label></div>
+    <p id="edit-warning" class="field-help" hidden>Changing the URL, timeout or acceptance thresholds starts a new configuration history. Older revisions are retained locally until retention or deletion, but are not included in current reports.</p>
+    <p id="form-error" class="form-error" role="alert"></p>
+    <footer class="dialog-footer"><button id="cancel-dialog" type="button" class="button-light">Cancel</button><button id="save-monitor" type="submit" class="button-dark">Save monitor</button></footer>
+  </form>
+</dialog>
+<dialog id="delete-dialog"><div class="dialog-header"><div><h2>Delete monitor?</h2><p id="delete-message"></p></div></div><p>This permanently removes this monitor and its locally stored check history.</p><footer class="dialog-footer"><button id="cancel-delete" type="button" class="button-light">Cancel</button><button id="confirm-delete" type="button" class="button-danger-solid">Delete monitor</button></footer></dialog>
+</body>
+</html>

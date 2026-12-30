@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "middleware-pulse-local"
+version = "0.1.0"
+description = "Local-first HTTP and TLS health monitoring for middleware administrators"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/nageshwarareddym-ux/middleware-pulse-local"
+
+[project.scripts]
+middlepulse = "middlepulse.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["middlepulse*"]
+
+[tool.setuptools.package-data]
+middlepulse = ["static/*"]
